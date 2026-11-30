@@ -96,3 +96,25 @@ func lcm(a: int, b: int) -> Variant:
 	@warning_ignore("integer_division")
 	var multiple: int = absi(a / int(divisor) * b)
 	return multiple if multiple <= MAX_VALUE else null
+
+
+# Division with remainder: a = k · b + r with 0 <= r < b. Only defined for b >= 1, so the remainder is never negative.
+func modulo(a: int, b: int) -> Variant:
+	if b < 1:
+		return null
+	var remainder := posmod(a, b)
+	return remainder if remainder <= MAX_VALUE else null
+
+
+# Returns [quotient, remainder] for the two outputs; each is null when it is out of range, both are null when b < 1.
+func divide_with_remainder(a: int, b: int) -> Variant:
+	if b < 1:
+		return [null, null]
+	var remainder := posmod(a, b)
+	# a - remainder is a multiple of b, so the division is exact and rounds towards -infinity for negative a.
+	@warning_ignore("integer_division")
+	var quotient := (a - remainder) / b
+	return [
+		quotient if absi(quotient) <= MAX_VALUE else null,
+		remainder if remainder <= MAX_VALUE else null,
+	]

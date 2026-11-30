@@ -1,8 +1,8 @@
 extends GutTest
 
-# High-school levels ss_01..ss_05: they load, sit in grade 10 and every goal can be built from the level's ores and blocks.
+# High-school levels ss_01..ss_06: they load, sit in grade 10 and every goal can be built from the level's ores and blocks.
 
-const LEVEL_IDS: Array[StringName] = [&"ss_01", &"ss_02", &"ss_03", &"ss_04", &"ss_05"]
+const LEVEL_IDS: Array[StringName] = [&"ss_01", &"ss_02", &"ss_03", &"ss_04", &"ss_05", &"ss_06"]
 # Blocks that only move or mine numbers; the reachability search skips them.
 const NON_MATH_BLOCKS: Array[StringName] = [&"conveyor", &"miner", &"splitter", &"merger", &"tunnel_in", &"tunnel_out"]
 const MAX_STEPS := 3
@@ -26,7 +26,12 @@ func math_blocks(level: LevelDef) -> Array[BuildingDef]:
 	return blocks
 
 
+# A block with several outputs returns an Array; every non-null element reaches its own belt.
 func add_result(result: Variant, found: Dictionary) -> void:
+	if result is Array:
+		for element: Variant in result:
+			add_result(element, found)
+		return
 	if result != null and int(result) >= 1 and int(result) <= Operations.MAX_VALUE:
 		found[int(result)] = true
 
