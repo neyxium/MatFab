@@ -12,6 +12,8 @@ static func by_grade(levels: Array[LevelDef]) -> Dictionary[int, Array]:
 	return groups
 
 
-# Grade 0 holds the tutorial level, which comes before every grade.
-static func grade_title(grade: int) -> String:
+# Grade 0 holds the tutorial level, which comes before every grade. High-school levels share one title.
+static func grade_title(grade: int, type: LevelDef.SchoolType = LevelDef.SchoolType.PRIMARY) -> String:
+	if type == LevelDef.SchoolType.SECONDARY:
+		return "Srednja šola"
 	return "Navodila" if grade == 0 else "%d. razred" % grade

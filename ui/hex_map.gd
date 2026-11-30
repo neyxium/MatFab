@@ -169,7 +169,7 @@ func _on_tile_toggled(on: bool, tile: HexTile) -> void:
 	selected_tile = tile
 	selected_title.text = tile.level_def.title
 	selected_desc.text = "%s  •  Zvezdice: %d/3" % [
-		LevelGroups.grade_title(tile.level_def.grade),
+		LevelGroups.grade_title(tile.level_def.grade, tile.level_def.type),
 		Game.best_stars.get(tile.level_def.id, 0),
 	]
 	bottom_bar.show()
