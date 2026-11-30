@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/real/deljenje_ostanek.png" id="3_sprite"]
+[ext_resource type="Script" uid="uid://b1pclrmumcx47" path="res://data/schema/port_def.gd" id="1_3sbdj"]
+[ext_resource type="Script" uid="uid://c1gppjsjj1ahr" path="res://data/schema/building_def.gd" id="2_vk1u4"]
+
+[sub_resource type="Resource" id="Resource_in0"]
+script = ExtResource("1_3sbdj")
+
+[sub_resource type="Resource" id="Resource_in1"]
+script = ExtResource("1_3sbdj")
+cell = Vector2i(1, 0)
+
+[sub_resource type="Resource" id="Resource_out0"]
+script = ExtResource("1_3sbdj")
+side = 0
+
+[sub_resource type="Resource" id="Resource_out1"]
+script = ExtResource("1_3sbdj")
+cell = Vector2i(1, 0)
+side = 0
+
+[resource]
+script = ExtResource("2_vk1u4")
+display_name = "Deljenje z ostankom"
+sprite = ExtResource("3_sprite")
+description = "Deli a z b in vrne količnik in ostanek: a = k · b + r. Ostanek je vedno med 0 in b − 1, deluje le, če je b večji od 0. Levi vhod je a, desni b. Levi izhod je količnik, desni ostanek."
+symbol = "k, r"
+size = Vector2i(2, 1)
+inputs = Array[ExtResource("1_3sbdj")]([SubResource("Resource_in0"), SubResource("Resource_in1")])
+outputs = Array[ExtResource("1_3sbdj")]([SubResource("Resource_out0"), SubResource("Resource_out1")])
+operation = &"divide_with_remainder"
