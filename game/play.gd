@@ -18,8 +18,10 @@ func _ready() -> void:
 	hud.show_cost(Game.level.par_cost, Game.level.budget)
 	hud.update_cost(Game.sim.build_cost())
 	hud.show_toolbar(world_view.build_tool)
+	hud.set_speed(Game.sim_speed)
 	hud.pause_pressed.connect(pause)
 	hud.info_pressed.connect(open_info)
+	hud.speed_changed.connect(_on_speed_changed)
 	block_info_menu.close_pressed.connect(close_info)
 	action_bar.show_tool(world_view.build_tool, Registry.controls_sorted)
 	preview_buttons.show_tool(world_view.build_tool, world_view.camera_rig)
@@ -42,6 +44,10 @@ func _process(_delta: float) -> void:
 	# Leaving to the menu clears the sim a frame before this scene goes away.
 	if Game.sim != null:
 		hud.update_cost(Game.sim.build_cost())
+
+
+func _on_speed_changed(speed: float) -> void:
+	Game.sim_speed = speed
 
 
 func _on_level_completed() -> void:
@@ -78,13 +84,14 @@ func resume() -> void:
 	pause_menu.hide()
 
 
-# The Info window lists the mothership and every block the level offers; the sim waits while it is open.
+# The Info window shows details for the currently selected block; the sim waits while it is open.
 func open_info() -> void:
+	var def := hud.current_info_def()
+	if def == null:
+		return
 	world_view.build_tool.cancel_gesture()
 	Game.paused = true
-	var defs: Array[BuildingDef] = [Registry.buildings[&"mothership"]]
-	defs.append_array(Game.level.buildable)
-	block_info_menu.show_blocks(defs)
+	block_info_menu.show_block(def)
 
 
 func close_info() -> void:
@@ -101,13 +108,12 @@ func _input(event: InputEvent) -> void:
 	var tracker := Game.sim.tracker
 	match event.physical_keycode:
 		KEY_1, KEY_KP_1:
-			var goal := tracker.current_goal()
-			if goal != -1:
-				tracker.receive(goal)
+			if not tracker.is_complete():
+				tracker.receive(tracker.current_goal())
 			get_viewport().set_input_as_handled()
 		KEY_2, KEY_KP_2:
-			var goal := tracker.current_goal()
-			if goal != -1:
+			if not tracker.is_complete():
+				var goal := tracker.current_goal()
 				for _i in tracker.goals[goal] - tracker.progress(goal):
 					tracker.receive(goal)
 			get_viewport().set_input_as_handled()

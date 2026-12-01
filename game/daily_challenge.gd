@@ -91,7 +91,7 @@ static func results(op: StringName, values: Array) -> Array[int]:
 			if unary and b != a:
 				continue
 			var result: Variant = operations.call(op, a) if unary else operations.call(op, a, b)
-			if result == null or values.has(result) or result > MAX_GOAL or found.has(result):
+			if result == null or result < 1 or values.has(result) or result > MAX_GOAL or found.has(result):
 				continue
 			found.append(result)
 	found.sort()
