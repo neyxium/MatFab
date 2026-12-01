@@ -31,7 +31,7 @@ func _draw() -> void:
 	for building in sim.buildings:
 		if building.def.behavior == BuildingDef.Behavior.CONVEYOR:
 			draw_conveyor(building.origin, ConveyorPath.input_side(sim, building), building.front_side(), 1.0)
-		elif building.def.behavior == BuildingDef.Behavior.MOTHERSHIP and sim.tracker != null and not sim.tracker.is_complete():
+		elif building.def.behavior == BuildingDef.Behavior.MOTHERSHIP and sim.tracker != null and sim.tracker.current_goal() != -1:
 			draw_mothership_goal(building)
 		else:
 			draw_placeholder(building.def, building.origin, building.rotation, 1.0)

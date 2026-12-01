@@ -124,6 +124,7 @@ func show_goals(goal_tracker: GoalTracker) -> void:
 	tracker = goal_tracker
 	goals_expanded = false
 	BarStyle.style_panel(goal_panel)
+	goal_panel.visible = not tracker.goals.is_empty()
 	BarStyle.style_slot(goal_toggle)
 	goal_toggle.visible = tracker.goals.size() > 1
 	for child in goal_list.get_children():

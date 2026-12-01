@@ -41,5 +41,6 @@ func progress(number: int) -> int:
 	return mini(received.get(number, 0), goals.get(number, 0))
 
 
+# A level without goals (the sandbox) never completes.
 func is_complete() -> bool:
-	return current_goal() == -1
+	return not goals.is_empty() and current_goal() == -1

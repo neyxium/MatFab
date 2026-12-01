@@ -46,6 +46,6 @@ func _input(event: InputEvent) -> void:
 					tracker.receive(goal)
 			get_viewport().set_input_as_handled()
 		KEY_3, KEY_KP_3:
-			while not tracker.is_complete():
+			while not tracker.goals.is_empty() and not tracker.is_complete():
 				tracker.receive(tracker.current_goal())
 			get_viewport().set_input_as_handled()

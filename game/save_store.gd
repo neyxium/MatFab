@@ -56,6 +56,15 @@ func clear_all() -> void:
 			dir.remove(file_name)
 
 
+func remove_worlds_except(prefix: String, keep_id: StringName) -> void:
+	var dir := DirAccess.open(root.path_join("worlds"))
+	if dir == null:
+		return
+	for file_name in dir.get_files():
+		if file_name.begins_with(prefix) and file_name != "%s.sav" % keep_id:
+			dir.remove(file_name)
+
+
 # Every building except the mothership as [def_id, origin, rotation, inputs, outputs, timer], the goal counts, and elapsed seconds.
 func save_world(level_id: StringName, sim: Simulation, elapsed_time := 0.0) -> void:
 	DirAccess.make_dir_recursive_absolute(world_path(level_id).get_base_dir())

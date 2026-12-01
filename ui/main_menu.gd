@@ -2,6 +2,8 @@ extends Control
 
 @onready var continue_button: Button = %ContinueButton
 @onready var play_button: Button = %PlayButton
+@onready var daily_button: Button = %DailyButton
+@onready var daily_label: Label = %DailyButton/Content/Label
 @onready var settings_button: Button = %SettingsButton
 @onready var quit_button: Button = %QuitButton
 @onready var title: Label = %Title
@@ -15,6 +17,10 @@ func _ready() -> void:
 		continue_button.pressed.connect(Game.open_level.bind(last))
 	settings_button.disabled = not Game.SCREENS.has(&"settings")
 	play_button.pressed.connect(Game.open.bind(&"level_select"))
+	daily_button.pressed.connect(Game.open_daily)
+	var today := DailyChallenge.today_id()
+	if Game.best_stars.has(today):
+		daily_label.text += "\n" + LevelRating.star_text(Game.best_stars[today])
 	settings_button.pressed.connect(Game.open.bind(&"settings"))
 	quit_button.pressed.connect(get_tree().quit)
 

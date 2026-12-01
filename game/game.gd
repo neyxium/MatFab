@@ -36,6 +36,7 @@ func _ready() -> void:
 	best_stars.assign(progress["best_stars"])
 	best_cost.assign(progress["best_cost"])
 	last_played = progress["last_played"]
+	save_store.remove_worlds_except(DailyChallenge.ID_PREFIX, DailyChallenge.today_id())
 
 
 func _physics_process(delta: float) -> void:
@@ -99,9 +100,15 @@ func load_level(level_def: LevelDef, from_save: bool) -> void:
 	save_progress()
 
 
-# The level played last, when it still exists; Nadaljuj opens it.
+# The level played last, when it still exists; Nadaljuj opens it. A daily challenge only counts on its own day.
 func continue_level() -> LevelDef:
+	if last_played == DailyChallenge.today_id():
+		return DailyChallenge.today()
 	return Registry.levels.get(last_played)
+
+
+func open_daily() -> void:
+	open_level(DailyChallenge.today())
 
 
 func complete_level() -> void:
