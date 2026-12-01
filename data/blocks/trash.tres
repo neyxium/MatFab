@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://data/schema/building_def.gd" id="1_building"]
+[ext_resource type="Texture2D" path="res://assets/real/kos.png" id="2_sprite"]
+
+[resource]
+script = ExtResource("1_building")
+display_name = "Koš"
+description = "Sprejme in uniči odvečna števila z vseh štirih strani, da se trakovi ne zabašejo."
+symbol = "X"
+sprite = ExtResource("2_sprite")
+behavior = 7
+duration = 0.0

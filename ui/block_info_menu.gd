@@ -66,7 +66,7 @@ func _io_summary(def: BuildingDef) -> Dictionary:
 				"input": _item_spec("Število", "#", false, rate),
 				"output": _item_spec("Število", "#", false, rate),
 			}
-		BuildingDef.Behavior.MOTHERSHIP:
+		BuildingDef.Behavior.MOTHERSHIP, BuildingDef.Behavior.TRASH:
 			return {
 				"input": _item_spec("Število", "#", false, -1.0),
 				"output": {},

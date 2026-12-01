@@ -265,6 +265,7 @@ static func category_for(def: BuildingDef) -> StringName:
 		BuildingDef.Behavior.MERGER,
 		BuildingDef.Behavior.TUNNEL_IN,
 		BuildingDef.Behavior.TUNNEL_OUT,
+		BuildingDef.Behavior.TRASH,
 	]:
 		return &"conveyor"
 	return &"production"

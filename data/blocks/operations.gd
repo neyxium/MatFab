@@ -40,6 +40,11 @@ func cube(a: int) -> Variant:
 	return result if absi(result) <= MAX_VALUE else null
 
 
+func absolute(a: int) -> Variant:
+	var result := absi(a)
+	return result if result <= MAX_VALUE else null
+
+
 func power(a: int, b: int) -> Variant:
 	if b < 0 or (a == 0 and b == 0):
 		return null

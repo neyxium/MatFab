@@ -30,6 +30,7 @@ func _init(building_defs: Dictionary[StringName, BuildingDef], map_bounds: Rect2
 	var tunnel := TunnelBehavior.new(self)
 	behaviors[BuildingDef.Behavior.TUNNEL_IN] = tunnel
 	behaviors[BuildingDef.Behavior.TUNNEL_OUT] = tunnel
+	behaviors[BuildingDef.Behavior.TRASH] = TrashBehavior.new(self)
 
 
 # Every cell in level data is relative to the mothership, which sits at (0, 0).

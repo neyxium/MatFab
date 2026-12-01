@@ -21,6 +21,10 @@ func test_basic_operations_with_negative_and_zero() -> void:
 	assert_null(operations.divide(-5, 0))
 	assert_eq(operations.square(-5), 25)
 	assert_eq(operations.cube(-3), -27)
+	assert_eq(operations.absolute(-7), 7)
+	assert_eq(operations.absolute(7), 7)
+	assert_eq(operations.absolute(0), 0)
+	assert_eq(operations.absolute(-9999), 9999)
 
 
 func test_value_bounds_reject_overflow_in_both_directions() -> void:
@@ -64,3 +68,21 @@ func test_goal_tracker_handles_negative_one_goal() -> void:
 	assert_eq(tracker.current_goal(), -5)
 	tracker.receive(-5)
 	assert_true(tracker.is_complete())
+
+
+func test_absolute_block_turns_negative_difference_positive() -> void:
+	var sim := Simulation.from_level(Registry.levels[&"r1_01"], Registry.buildings)
+	sim.tracker = GoalTracker.new({3: 100} as Dictionary[int, int])
+	sim.ore[Vector2i(-8, -2)] = 1
+	sim.ore[Vector2i(-7, -2)] = 4
+	assert_true(sim.place(&"miner", Vector2i(-8, -2), 0))
+	assert_true(sim.place(&"miner", Vector2i(-7, -2), 0))
+	assert_true(sim.place(&"subtract", Vector2i(-8, -3), 0))
+	assert_true(sim.place(&"absolute", Vector2i(-8, -4), 0))
+	for x in range(-8, 0):
+		sim.place(&"conveyor", Vector2i(x, -5), 1)
+	for y in range(-5, 0):
+		sim.place(&"conveyor", Vector2i(0, y), 2)
+	for _i in 180:
+		sim.step()
+	assert_gt(sim.tracker.received.get(3, 0), 0)
