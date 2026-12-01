@@ -251,3 +251,12 @@ func test_ore_17_divided_by_ore_5_feeds_quotient_3_and_remainder_2_on_two_lines(
 	var received := sim.tracker.received.keys()
 	received.sort()
 	assert_eq(received, [2, 3])
+
+
+# A miner on a negative ore mines the negative number; the absolute block turns it positive.
+func test_ore_minus_9_through_absolute_feeds_9() -> void:
+	sim.tracker = GoalTracker.new({9: 1000} as Dictionary[int, int])
+	sim.ore[Vector2i(-8, -2)] = -9
+	build_line(&"absolute")
+	assert_gt(sim.tracker.received.get(9, 0), 0)
+	assert_eq(sim.tracker.received.keys(), [9])
