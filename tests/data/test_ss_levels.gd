@@ -1,8 +1,8 @@
 extends GutTest
 
-# High-school levels ss_01..ss_06: they load, sit in grade 10 and every goal can be built from the level's ores and blocks.
+# High-school levels ss_01..ss_07: they load, sit in grade 10 and every goal can be built from the level's ores and blocks.
 
-const LEVEL_IDS: Array[StringName] = [&"ss_01", &"ss_02", &"ss_03", &"ss_04", &"ss_05", &"ss_06"]
+const LEVEL_IDS: Array[StringName] = [&"ss_01", &"ss_02", &"ss_03", &"ss_04", &"ss_05", &"ss_06", &"ss_07"]
 # Blocks that only move or mine numbers; the reachability search skips them.
 const NON_MATH_BLOCKS: Array[StringName] = [&"conveyor", &"miner", &"splitter", &"merger", &"tunnel_in", &"tunnel_out", &"trash"]
 const MAX_STEPS := 3
