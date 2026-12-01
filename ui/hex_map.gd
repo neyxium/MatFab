@@ -11,7 +11,8 @@ const KEEP_VISIBLE := 120.0
 
 @export var levels: Array[LevelDef] = []
 
-var current_type: LevelDef.SchoolType = LevelDef.SchoolType.PRIMARY
+var current_category := LevelGroups.PRIMARY
+var category_buttons: Dictionary[StringName, Button] = {}
 var tiles: Array[HexTile] = []
 var selected_tile: HexTile
 var _grid_rect := Rect2()
@@ -23,6 +24,8 @@ var _drag_distance := 0.0
 @onready var background: TextureRect = %Background
 @onready var back_button: Button = %BackButton
 @onready var school_panel: PanelContainer = %SchoolPanel
+@onready var tutorial_button: Button = %TutorialButton
+@onready var sandbox_button: Button = %SandboxButton
 @onready var primary_button: Button = %PrimaryButton
 @onready var secondary_button: Button = %SecondaryButton
 @onready var map_area: Control = %MapArea
@@ -34,14 +37,20 @@ var _drag_distance := 0.0
 
 
 func _ready() -> void:
+	category_buttons = {
+		LevelGroups.TUTORIAL: tutorial_button,
+		LevelGroups.SANDBOX: sandbox_button,
+		LevelGroups.PRIMARY: primary_button,
+		LevelGroups.SECONDARY: secondary_button,
+	}
 	_style_school_panel()
 	_style_action_buttons()
 	back_button.pressed.connect(Game.open.bind(&"main_menu"))
-	primary_button.pressed.connect(_select_type.bind(LevelDef.SchoolType.PRIMARY))
-	secondary_button.pressed.connect(_select_type.bind(LevelDef.SchoolType.SECONDARY))
+	for category in category_buttons:
+		category_buttons[category].pressed.connect(_select_category.bind(category))
 	start_button.pressed.connect(_on_start_pressed)
 	map_area.resized.connect(_layout_tiles)
-	_select_type(LevelDef.SchoolType.PRIMARY)
+	_select_category(LevelGroups.PRIMARY)
 
 
 func _style_school_panel() -> void:
@@ -67,7 +76,7 @@ func _style_school_panel() -> void:
 	active.border_color = Color("ffd37f")
 	active.set_border_width_all(2)
 
-	for button in [primary_button, secondary_button]:
+	for button: Button in category_buttons.values():
 		button.add_theme_stylebox_override("normal", normal)
 		button.add_theme_stylebox_override("hover", hover)
 		button.add_theme_stylebox_override("pressed", active)
@@ -106,10 +115,10 @@ func _style_action_buttons() -> void:
 		button.add_theme_color_override("font_pressed_color", Color("ffd37f"))
 
 
-func _select_type(school_type: LevelDef.SchoolType) -> void:
-	current_type = school_type
-	primary_button.set_pressed_no_signal(current_type == LevelDef.SchoolType.PRIMARY)
-	secondary_button.set_pressed_no_signal(current_type == LevelDef.SchoolType.SECONDARY)
+func _select_category(category: StringName) -> void:
+	current_category = category
+	for key in category_buttons:
+		category_buttons[key].set_pressed_no_signal(key == current_category)
 	map_content.position = Vector2.ZERO
 	map_content.scale = Vector2.ONE
 	_build_hex_grid()
@@ -126,7 +135,7 @@ func _build_hex_grid() -> void:
 	var source: Array[LevelDef] = levels if not levels.is_empty() else Registry.levels_sorted
 	var num := 0
 	for level in source:
-		if level.type != current_type:
+		if LevelGroups.category(level) != current_category:
 			continue
 		num += 1
 		var tile: HexTile = HEX_TILE_SCENE.instantiate()
@@ -168,10 +177,14 @@ func _on_tile_toggled(on: bool, tile: HexTile) -> void:
 		selected_tile.button_pressed = false
 	selected_tile = tile
 	selected_title.text = tile.level_def.title
-	selected_desc.text = "%s  •  Zvezdice: %d/3" % [
-		LevelGroups.grade_title(tile.level_def.grade, tile.level_def.type),
-		Game.best_stars.get(tile.level_def.id, 0),
-	]
+	var level := tile.level_def
+	if LevelGroups.category(level) == LevelGroups.SANDBOX:
+		selected_desc.text = "Prosta gradnja brez ciljev"
+	else:
+		selected_desc.text = "%s  •  Zvezdice: %d/3" % [
+			LevelGroups.grade_title(level.grade, level.type),
+			Game.best_stars.get(level.id, 0),
+		]
 	bottom_bar.show()
 
 

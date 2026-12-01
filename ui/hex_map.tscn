@@ -55,6 +55,24 @@ offset_top = 16.0
 layout_mode = 2
 theme_override_constants/separation = 4
 
+[node name="TutorialButton" type="Button" parent="SchoolPanel/SchoolList"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 46)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 20
+toggle_mode = true
+text = "Navodila"
+
+[node name="SandboxButton" type="Button" parent="SchoolPanel/SchoolList"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 46)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 20
+toggle_mode = true
+text = "Peskovnik"
+
 [node name="PrimaryButton" type="Button" parent="SchoolPanel/SchoolList" unique_id=151109682]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 46)

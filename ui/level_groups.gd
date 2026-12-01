@@ -1,5 +1,24 @@
 class_name LevelGroups extends RefCounted
 
+# Buttons on the left of the level map, top to bottom.
+const TUTORIAL := &"tutorial"
+const SANDBOX := &"sandbox"
+const PRIMARY := &"primary"
+const SECONDARY := &"secondary"
+const CATEGORY_TITLES: Dictionary[StringName, String] = {
+	TUTORIAL: "Navodila",
+	SANDBOX: "Peskovnik",
+	PRIMARY: "Osnovna šola",
+	SECONDARY: "Srednja šola",
+}
+
+
+# Grade 0 holds the tutorial and the sandbox (the one without goals); the rest go by school type.
+static func category(level: LevelDef) -> StringName:
+	if level.grade == 0:
+		return SANDBOX if level.goals.is_empty() else TUTORIAL
+	return SECONDARY if level.type == LevelDef.SchoolType.SECONDARY else PRIMARY
+
 
 # Levels under each grade, grades ascending; each grade keeps the order it was given (file-name order).
 static func by_grade(levels: Array[LevelDef]) -> Dictionary[int, Array]:
