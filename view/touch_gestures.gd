@@ -57,10 +57,14 @@ func handle_touch(event: InputEventScreenTouch) -> void:
 			begin_pinch()
 	else:
 		touches.erase(event.index)
+		var was_tap := press_started_msec >= 0
 		press_started_msec = -1
 		if touches.is_empty():
 			if not gesture_cancelled:
-				build_tool.release()
+				if was_tap and build_tool.mode == ToolState.Mode.NONE:
+					build_tool.inspect_at(cell_at(event.position))
+				else:
+					build_tool.release()
 			gesture_cancelled = false
 	get_viewport().set_input_as_handled()
 

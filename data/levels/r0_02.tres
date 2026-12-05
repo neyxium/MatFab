@@ -7,6 +7,9 @@
 [ext_resource type="Resource" path="res://data/blocks/miner.tres" id="b1_miner"]
 [ext_resource type="Resource" path="res://data/blocks/splitter.tres" id="b2_splitter"]
 [ext_resource type="Resource" path="res://data/blocks/merger.tres" id="b3_merger"]
+[ext_resource type="Resource" path="res://data/blocks/tunnel_in.tres" id="b15_tunnel_in"]
+[ext_resource type="Resource" path="res://data/blocks/tunnel_out.tres" id="b16_tunnel_out"]
+[ext_resource type="Resource" path="res://data/blocks/trash.tres" id="b17_trash"]
 [ext_resource type="Resource" path="res://data/blocks/sum.tres" id="b4_sum"]
 [ext_resource type="Resource" path="res://data/blocks/subtract.tres" id="b5_subtract"]
 [ext_resource type="Resource" path="res://data/blocks/multiply.tres" id="b6_multiply"]
@@ -18,6 +21,9 @@
 [ext_resource type="Resource" path="res://data/blocks/gcd.tres" id="b12_gcd"]
 [ext_resource type="Resource" path="res://data/blocks/lcm.tres" id="b13_lcm"]
 [ext_resource type="Resource" path="res://data/blocks/factorial.tres" id="b14_factorial"]
+[ext_resource type="Resource" path="res://data/blocks/divide_with_remainder.tres" id="b18_divrem"]
+[ext_resource type="Resource" path="res://data/blocks/modulo.tres" id="b19_modulo"]
+[ext_resource type="Resource" path="res://data/blocks/absolute.tres" id="b20_absolute"]
 
 [sub_resource type="Resource" id="Resource_ore1"]
 script = ExtResource("2_ore")
@@ -69,4 +75,4 @@ title = "Peskovnik"
 grade = 0
 map_size = Vector2i(60, 40)
 ore_patches = Array[ExtResource("2_ore")]([SubResource("Resource_ore1"), SubResource("Resource_ore2"), SubResource("Resource_ore3"), SubResource("Resource_ore4"), SubResource("Resource_ore5"), SubResource("Resource_ore6"), SubResource("Resource_ore7"), SubResource("Resource_ore8"), SubResource("Resource_ore9")])
-buildable = Array[ExtResource("3_building")]([ExtResource("b0_conveyor"), ExtResource("b1_miner"), ExtResource("b2_splitter"), ExtResource("b3_merger"), ExtResource("b4_sum"), ExtResource("b5_subtract"), ExtResource("b6_multiply"), ExtResource("b7_divide"), ExtResource("b8_square"), ExtResource("b9_cube"), ExtResource("b10_power"), ExtResource("b11_square_root"), ExtResource("b12_gcd"), ExtResource("b13_lcm"), ExtResource("b14_factorial")])
+buildable = Array[ExtResource("3_building")]([ExtResource("b0_conveyor"), ExtResource("b1_miner"), ExtResource("b2_splitter"), ExtResource("b3_merger"), ExtResource("b15_tunnel_in"), ExtResource("b16_tunnel_out"), ExtResource("b17_trash"), ExtResource("b4_sum"), ExtResource("b5_subtract"), ExtResource("b6_multiply"), ExtResource("b7_divide"), ExtResource("b18_divrem"), ExtResource("b19_modulo"), ExtResource("b20_absolute"), ExtResource("b8_square"), ExtResource("b9_cube"), ExtResource("b10_power"), ExtResource("b11_square_root"), ExtResource("b12_gcd"), ExtResource("b13_lcm"), ExtResource("b14_factorial")])

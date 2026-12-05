@@ -8,6 +8,7 @@ extends Node
 @onready var level_complete: LevelComplete = $UiLayer/LevelComplete
 @onready var tutorial_panel: TutorialPanel = $UiLayer/TutorialPanel
 @onready var block_info_menu: BlockInfoMenu = $UiLayer/BlockInfoMenu
+@onready var throughput_popup: BuildingThroughputPopup = $UiLayer/BuildingThroughputPopup
 
 
 func _ready() -> void:
@@ -22,6 +23,8 @@ func _ready() -> void:
 	hud.pause_pressed.connect(pause)
 	hud.info_pressed.connect(open_info)
 	hud.speed_changed.connect(_on_speed_changed)
+	throughput_popup.setup(Game.sim, world_view.camera_rig)
+	world_view.build_tool.building_inspected.connect(throughput_popup.show_building)
 	block_info_menu.close_pressed.connect(close_info)
 	action_bar.show_tool(world_view.build_tool, Registry.controls_sorted)
 	preview_buttons.show_tool(world_view.build_tool, world_view.camera_rig)

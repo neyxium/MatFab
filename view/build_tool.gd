@@ -46,11 +46,13 @@ func show_sim(simulation: Simulation, buildable_defs: Array[BuildingDef]) -> voi
 	sim = simulation
 	buildable = buildable_defs
 	history = EditHistory.new()
+	clear_inspection()
 	drop_tool()
 
 
 func select_def(def: BuildingDef) -> void:
 	cancel_gesture()
+	clear_inspection()
 	preview_path_cells.clear()
 	tool_def = def
 	mode = Mode.BUILD
@@ -81,6 +83,7 @@ func cancel() -> bool:
 
 func use_selector() -> void:
 	cancel_gesture()
+	clear_inspection()
 	preview_path_cells.clear()
 	tool_def = null
 	mode = Mode.SELECT
@@ -115,6 +118,7 @@ func paste() -> void:
 	if clipboard == null:
 		return
 	cancel_gesture()
+	clear_inspection()
 	preview_path_cells.clear()
 	tool_def = null
 	blueprint = clipboard
@@ -125,6 +129,7 @@ func paste() -> void:
 
 func use_eraser() -> void:
 	cancel_gesture()
+	clear_inspection()
 	preview_path_cells.clear()
 	tool_def = null
 	mode = Mode.ERASE
@@ -303,6 +308,19 @@ func redo() -> void:
 	cancel_gesture()
 	history.redo(sim)
 	state_changed.emit()
+
+
+func inspect_at(cell: Vector2i) -> void:
+	var building := sim.building_at(cell) if sim != null else null
+	inspected_building = null if building == inspected_building else building
+	building_inspected.emit(inspected_building)
+
+
+func clear_inspection() -> void:
+	if inspected_building == null:
+		return
+	inspected_building = null
+	building_inspected.emit(null)
 
 
 func cancel_gesture() -> void:

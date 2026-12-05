@@ -3,6 +3,7 @@ class_name ToolState extends Node
 # What the build tool holds and what it would place; BuildTool adds the commands that change it.
 
 signal state_changed
+signal building_inspected(building: BuildingState)
 
 enum Mode { NONE, BUILD, ERASE, SELECT, BLUEPRINT }
 
@@ -32,6 +33,7 @@ var blueprint: Blueprint
 var preview_cell := Vector2i.ZERO
 # Dragged conveyor path waiting for confirmation via the preview buttons.
 var preview_path_cells: Array[Vector2i] = []
+var inspected_building: BuildingState
 
 
 # Shift held on a keyboard counts as keep_placing, Ctrl held as straight_line.

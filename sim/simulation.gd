@@ -1,6 +1,7 @@
 class_name Simulation extends RefCounted
 
 const TICKS_PER_SECOND := 20
+const THROUGHPUT_WINDOW_TICKS := TICKS_PER_SECOND * 5
 const MOTHERSHIP_ID := &"mothership"
 
 var defs: Dictionary[StringName, BuildingDef]
@@ -15,6 +16,7 @@ var tracker: GoalTracker
 # Most the buildings may cost together; 0 means no limit. from_level copies it from the level.
 var budget := 0
 var stepping := false
+var tick_count := 0
 # Buildings already ticked in the running step.
 var ticked: Dictionary[BuildingState, bool] = {}
 
@@ -51,6 +53,7 @@ static func ticks_for(seconds: float) -> int:
 
 
 func step() -> void:
+	tick_count += 1
 	stepping = true
 	for building in buildings.duplicate():
 		var behavior: Behavior = behaviors.get(building.def.behavior)
@@ -74,7 +77,12 @@ func offer(cell: Vector2i, side: int, number: int) -> bool:
 	if target == null:
 		return false
 	var behavior: Behavior = behaviors.get(target.def.behavior)
-	return behavior != null and behavior.accept(target, target_cell, Ports.opposite_side(side), number)
+	if behavior == null or not behavior.accept(target, target_cell, Ports.opposite_side(side), number):
+		return false
+	var source: BuildingState = cells.get(cell)
+	if source != null:
+		source.record_output(tick_count)
+	return true
 
 
 # Sum of BuildingDef.cost over every building but the mothership

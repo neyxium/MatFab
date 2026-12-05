@@ -8,6 +8,7 @@ var inputs: Array = []
 var outputs: Array = []
 var timer := 0
 var next_output := 0
+var output_ticks: Array[int] = []
 
 
 func _init(building_def: BuildingDef, at: Vector2i, quarter_turns: int) -> void:
@@ -32,3 +33,21 @@ func front_side() -> int:
 
 func duration_ticks() -> int:
 	return Simulation.ticks_for(def.duration)
+
+
+func record_output(tick: int, window_ticks := Simulation.THROUGHPUT_WINDOW_TICKS) -> void:
+	output_ticks.append(tick)
+	_prune_output_ticks(tick, window_ticks)
+
+
+func throughput_per_second(current_tick: int, window_ticks := Simulation.THROUGHPUT_WINDOW_TICKS) -> float:
+	_prune_output_ticks(current_tick, window_ticks)
+	if window_ticks <= 0:
+		return 0.0
+	return float(output_ticks.size()) * Simulation.TICKS_PER_SECOND / float(window_ticks)
+
+
+func _prune_output_ticks(current_tick: int, window_ticks: int) -> void:
+	var cutoff := current_tick - window_ticks
+	while not output_ticks.is_empty() and output_ticks[0] <= cutoff:
+		output_ticks.pop_front()
