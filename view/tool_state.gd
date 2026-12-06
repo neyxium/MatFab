@@ -4,6 +4,8 @@ class_name ToolState extends Node
 
 signal state_changed
 signal building_inspected(building: BuildingState)
+signal rotated
+signal denied
 
 enum Mode { NONE, BUILD, ERASE, SELECT, BLUEPRINT }
 

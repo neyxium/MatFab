@@ -21,6 +21,7 @@ config/icon="res://icon.svg"
 Registry="*res://game/registry.gd"
 Settings="*res://game/settings.gd"
 Game="*res://game/game.gd"
+Sfx="*res://game/sfx.gd"
 
 [display]
 

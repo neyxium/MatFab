@@ -34,6 +34,7 @@ func _ready() -> void:
 	level_complete.main_menu_pressed.connect(Game.open.bind(&"main_menu"))
 	level_complete.restart_pressed.connect(Game.restart_level)
 	Game.level_completed.connect(_on_level_completed)
+	connect_sounds()
 	# The tutorial starts over on every visit; Preskoči hides it.
 	tutorial_panel.show_tutorial(Game.level.tutorial, Game.sim, world_view.build_tool)
 	if Game.sim.tracker.is_complete():
@@ -47,6 +48,41 @@ func _process(_delta: float) -> void:
 	# Leaving to the menu clears the sim a frame before this scene goes away.
 	if Game.sim != null:
 		hud.update_cost(Game.sim.build_cost())
+
+
+func connect_sounds() -> void:
+	var sim := Game.sim
+	var tool := world_view.build_tool
+	sim.placed.connect(_on_sound.bind(&"place").unbind(1))
+	sim.removed.connect(_on_sound.bind(&"remove").unbind(1))
+	sim.fired.connect(_on_fired)
+	sim.tracker.counted.connect(_on_sound.bind(&"deliver").unbind(2))
+	sim.tracker.goal_changed.connect(_on_goal_changed)
+	tool.rotated.connect(_on_sound.bind(&"rotate"))
+	tool.denied.connect(_on_sound.bind(&"denied"))
+	Game.level_completed.connect(_on_level_completed_sound)
+
+
+func _on_sound(id: StringName) -> void:
+	Sfx.play(id)
+
+
+# Miners fire all the time; only math blocks are heard.
+func _on_fired(building: BuildingState) -> void:
+	if building.def.operation != &"mine":
+		Sfx.play(&"process")
+
+
+# The last goal is followed by the level sound instead.
+func _on_goal_changed(_number: int) -> void:
+	if not Game.sim.tracker.is_complete():
+		Sfx.play(&"goal_done")
+		Sfx.vibrate()
+
+
+func _on_level_completed_sound() -> void:
+	Sfx.play(&"level_complete", 0.0)
+	Sfx.vibrate(80)
 
 
 func _on_speed_changed(speed: float) -> void:

@@ -1,5 +1,9 @@
 class_name Simulation extends RefCounted
 
+signal placed(building: BuildingState)
+signal removed(building: BuildingState)
+signal fired(building: BuildingState)
+
 const TICKS_PER_SECOND := 20
 const THROUGHPUT_WINDOW_TICKS := TICKS_PER_SECOND * 5
 const MOTHERSHIP_ID := &"mothership"
@@ -143,6 +147,7 @@ func place(def_id: StringName, origin: Vector2i, rotation: int) -> bool:
 		building.timer = replaced.timer
 		detach(replaced)
 	attach(building)
+	placed.emit(building)
 	return true
 
 
@@ -151,6 +156,7 @@ func remove(cell: Vector2i) -> bool:
 	if building == null or building.def.behavior == BuildingDef.Behavior.MOTHERSHIP:
 		return false
 	detach(building)
+	removed.emit(building)
 	return true
 
 
