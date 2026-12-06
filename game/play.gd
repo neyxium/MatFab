@@ -56,6 +56,7 @@ func connect_sounds() -> void:
 	sim.placed.connect(_on_sound.bind(&"place").unbind(1))
 	sim.removed.connect(_on_sound.bind(&"remove").unbind(1))
 	sim.fired.connect(_on_fired)
+	sim.got_stuck.connect(_on_sound.bind(&"denied").unbind(1))
 	sim.tracker.counted.connect(_on_sound.bind(&"deliver").unbind(2))
 	sim.tracker.goal_changed.connect(_on_goal_changed)
 	tool.rotated.connect(_on_sound.bind(&"rotate"))

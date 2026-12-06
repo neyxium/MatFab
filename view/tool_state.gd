@@ -118,8 +118,14 @@ func preview_fits() -> bool:
 func ghosts_fit(placements: Array[Placement]) -> Array[bool]:
 	var left := sim.budget_left()
 	var flags: Array[bool] = []
-	for placement in placements:
+	var drawing_line := mode == Mode.BUILD and is_conveyor_tool() and placements.size() > 1
+	var line_cells: Array[Vector2i] = []
+	for i in placements.size():
+		var placement := placements[i]
 		var fits := ghost_fits(placement)
+		if fits and drawing_line and i > 0:
+			fits = not sim.cells.has(placement.origin) and not line_cells.has(placement.origin)
+		line_cells.append(placement.origin)
 		if fits and left >= 0:
 			var added := sim.added_cost(sim.defs[placement.def_id], placement.origin)
 			fits = added <= left

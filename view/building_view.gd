@@ -13,6 +13,12 @@ const PORT_COLOR := Color("f0c35a")
 const GOAL_RADIUS := 0.62
 const GOAL_FONT_SIZE := 72
 const GOAL_PROGRESS_FONT_SIZE := 34
+const STUCK_COLOR := Color("e5484d")
+const STUCK_FONT_SIZE := 26
+const INFIX: Dictionary[StringName, String] = {
+	&"sum": "+", &"subtract": "−", &"multiply": "·", &"divide": ":", &"modulo": "mod", &"power": "^",
+	&"divide_with_remainder": ":",
+}
 
 var sim: Simulation
 
@@ -35,6 +41,8 @@ func _draw() -> void:
 			draw_mothership_goal(building)
 		else:
 			draw_placeholder(building.def, building.origin, building.rotation, 1.0)
+			if building.stuck:
+				draw_stuck(building)
 
 
 func draw_placeholder(def: BuildingDef, origin: Vector2i, rotation: int, alpha: float, tint := Color.WHITE) -> void:
@@ -54,6 +62,26 @@ func draw_placeholder(def: BuildingDef, origin: Vector2i, rotation: int, alpha: 
 			draw_port_mark(Ports.world_cell(probe, port), Ports.world_side(probe, port), false, alpha)
 	for port in def.outputs:
 		draw_port_mark(Ports.world_cell(probe, port), Ports.world_side(probe, port), true, alpha)
+
+
+func draw_stuck(building: BuildingState) -> void:
+	var rect := Grid.cells_rect(building.origin, building.size()).grow(-4)
+	draw_rect(rect, Color(STUCK_COLOR, 0.35))
+	draw_rect(rect, STUCK_COLOR, false, 4.0)
+	var inset := rect.grow(-rect.size.length() * 0.12)
+	draw_line(inset.position, inset.end, STUCK_COLOR, 6.0)
+	draw_line(Vector2(inset.end.x, inset.position.y), Vector2(inset.position.x, inset.end.y), STUCK_COLOR, 6.0)
+	var text := stuck_text(building)
+	var baseline := Vector2(rect.position.x - Grid.CELL_SIZE, rect.position.y - 10)
+	draw_string_outline(FONT, baseline, text, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x + Grid.CELL_SIZE * 2, STUCK_FONT_SIZE, 6, Color.BLACK)
+	draw_string(FONT, baseline, text, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x + Grid.CELL_SIZE * 2, STUCK_FONT_SIZE, STUCK_COLOR)
+
+
+static func stuck_text(building: BuildingState) -> String:
+	var values := building.inputs.map(func(n: Variant) -> String: return str(n))
+	if values.size() == 2 and INFIX.has(building.def.operation):
+		return "%s %s %s ✕" % [values[0], INFIX[building.def.operation], values[1]]
+	return "%s(%s) ✕" % [building.def.display_name, ", ".join(values)]
 
 
 # A small triangle on the port edge, pointing out of the building for outputs and into it for inputs.

@@ -3,6 +3,7 @@ class_name Simulation extends RefCounted
 signal placed(building: BuildingState)
 signal removed(building: BuildingState)
 signal fired(building: BuildingState)
+signal got_stuck(building: BuildingState)
 
 const TICKS_PER_SECOND := 20
 const THROUGHPUT_WINDOW_TICKS := TICKS_PER_SECOND * 5
