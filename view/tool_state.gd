@@ -167,7 +167,7 @@ func refresh_ghosts() -> void:
 
 func placements_for(cells: Array[Vector2i]) -> Array[Placement]:
 	if is_conveyor_tool():
-		return DragPath.conveyor_placements(tool_def.id, cells, tool_rotation(), conveyors_flipped)
+		return conveyor_placements_for(cells)
 	var origins: Array[Vector2i] = []
 	for cell in cells:
 		origins.append(origin_under(cell, tool_rotation()))
@@ -175,6 +175,35 @@ func placements_for(cells: Array[Vector2i]) -> Array[Placement]:
 	for origin in DragPath.stepped_origins(origins, Ports.rotated_size(tool_def.size, tool_rotation())):
 		placements.append(Placement.new(tool_def.id, origin, tool_rotation()))
 	return placements
+
+
+# Clips a conveyor drag at the mothership: the line stops where it meets the mothership while keeping
+# the last conveyor facing into it, so dragging across the mothership connects cleanly without red ghosts.
+func conveyor_placements_for(cells: Array[Vector2i]) -> Array[Placement]:
+	var first_outside := -1
+	for i in cells.size():
+		if not is_mothership_cell(cells[i]):
+			first_outside = i
+			break
+	if first_outside == -1:
+		return []
+	var start := maxi(0, first_outside - 1)
+	var stop := cells.size()
+	for i in range(first_outside + 1, cells.size()):
+		if is_mothership_cell(cells[i]):
+			stop = i + 1
+			break
+	var placements := DragPath.conveyor_placements(tool_def.id, cells.slice(start, stop), tool_rotation(), conveyors_flipped)
+	var filtered: Array[Placement] = []
+	for placement in placements:
+		if not is_mothership_cell(placement.origin):
+			filtered.append(placement)
+	return filtered
+
+
+func is_mothership_cell(cell: Vector2i) -> bool:
+	var building := sim.building_at(cell)
+	return building != null and building.def.behavior == BuildingDef.Behavior.MOTHERSHIP
 
 
 # Origin that puts the block's middle cell under the finger.

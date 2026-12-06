@@ -207,3 +207,76 @@ func test_conveyors_show_preview_and_confirm_on_second_tap() -> void:
 	tap(Vector2i(-6, 6))
 	assert_eq(sim.building_at(Vector2i(-6, 6)).def.id, &"conveyor")
 	assert_false(tool.has_tool(), "the conveyor drops after confirming")
+
+
+func test_conveyor_drag_across_mothership_stops_at_contact_with_no_red_ghosts() -> void:
+	tool.select_def(Registry.buildings[&"conveyor"])
+	tool.press(Vector2i(-3, 1))
+	tool.drag_to(Vector2i(5, 1))
+	assert_eq(tool.shown_ghosts().size(), 3)
+	assert_false(tool.ghosts_fit(tool.shown_ghosts()).has(false), "no red ghosts on or past mothership")
+	tool.release()
+	assert_true(tool.preview_fits())
+	assert_eq(tool.preview_placements().size(), 3)
+	assert_eq(tool.preview_cell, Vector2i(-1, 1))
+	tool.place_preview()
+	assert_eq(sim.buildings.size(), 4)
+	assert_eq(sim.building_at(Vector2i(-1, 1)).rotation, RIGHT)
+	assert_null(sim.building_at(Vector2i(4, 1)), "nothing placed past the mothership")
+
+
+func test_conveyor_drag_turning_into_mothership_faces_the_mothership() -> void:
+	tool.select_def(Registry.buildings[&"conveyor"])
+	tool.press(Vector2i(-1, -1))
+	tool.drag_to(Vector2i(-1, 1))
+	tool.drag_to(Vector2i(1, 1))
+	tool.release()
+	assert_true(tool.preview_fits())
+	var placements := tool.preview_placements()
+	assert_eq(placements.size(), 3)
+	assert_eq(placements[0].origin, Vector2i(-1, -1))
+	assert_eq(placements[0].rotation, 2)
+	assert_eq(placements[1].origin, Vector2i(-1, 0))
+	assert_eq(placements[1].rotation, 2)
+	assert_eq(placements[2].origin, Vector2i(-1, 1))
+	assert_eq(placements[2].rotation, RIGHT, "corner cell turns into the mothership")
+
+
+func test_conveyor_drag_from_adjacent_cell_into_mothership_places_one_facing_in() -> void:
+	tool.select_def(Registry.buildings[&"conveyor"])
+	tool.press(Vector2i(-1, 1))
+	tool.drag_to(Vector2i(0, 1))
+	tool.release()
+	assert_true(tool.preview_fits())
+	assert_eq(tool.preview_placements().size(), 1)
+	assert_eq(tool.preview_placements()[0].origin, Vector2i(-1, 1))
+	assert_eq(tool.preview_placements()[0].rotation, RIGHT)
+	tool.place_preview()
+	assert_eq(sim.building_at(Vector2i(-1, 1)).rotation, RIGHT)
+
+
+func test_conveyor_drag_out_of_mothership_skips_mothership_cells() -> void:
+	tool.select_def(Registry.buildings[&"conveyor"])
+	tool.press(Vector2i(1, 1))
+	tool.drag_to(Vector2i(-2, 1))
+	tool.release()
+	assert_true(tool.preview_fits())
+	var placements := tool.preview_placements()
+	assert_eq(placements.size(), 2)
+	assert_eq(placements[0].origin, Vector2i(-1, 1))
+	assert_eq(placements[0].rotation, 3)
+	assert_eq(placements[1].origin, Vector2i(-2, 1))
+	assert_eq(placements[1].rotation, 3)
+	tool.rotate_cw()
+	var flipped := tool.preview_placements()
+	assert_eq(flipped[0].rotation, RIGHT, "flipped path points into the mothership")
+	assert_eq(flipped[1].rotation, RIGHT)
+
+
+func test_conveyor_drag_entirely_on_mothership_leaves_no_preview_path() -> void:
+	tool.select_def(Registry.buildings[&"conveyor"])
+	tool.press(Vector2i(1, 1))
+	tool.drag_to(Vector2i(2, 2))
+	assert_true(tool.shown_ghosts().is_empty())
+	tool.release()
+	assert_true(tool.preview_path_cells.is_empty())

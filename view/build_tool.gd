@@ -241,8 +241,13 @@ func release() -> void:
 		release_tap(drag_cells[0])
 		return
 	if is_conveyor_tool():
-		preview_path_cells = DragPath.lock_to_axis(drag_cells) if keeps_straight_line() else drag_cells.duplicate()
-		preview_cell = preview_path_cells.back()
+		var path := DragPath.lock_to_axis(drag_cells) if keeps_straight_line() else drag_cells.duplicate()
+		var placed := placements_for(path)
+		if placed.is_empty():
+			preview_path_cells.clear()
+		else:
+			preview_path_cells = path
+			preview_cell = placed.back().origin
 		cancel_gesture()
 		state_changed.emit()
 		return
