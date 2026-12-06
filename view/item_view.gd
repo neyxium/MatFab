@@ -1,9 +1,11 @@
 class_name ItemView extends Node2D
 
 const RADIUS := 0.3
-const FONT_SIZE := 26
-const MIN_FONT_SIZE := 10
+const FONT_SIZE := 24
+const MIN_FONT_SIZE := 6
+const TEXT_MAX_WIDTH_RATIO := 1.65
 const TEXT_COLOR := Color.WHITE
+const TEXT_OUTLINE_COLOR := Color(0, 0, 0, 0.55)
 const OUTLINE_COLOR := Color(0, 0, 0, 0.55)
 const NEGATIVE_OUTLINE_COLOR := Color("d94f4f")
 const FONT := preload("res://assets/fonts/Conthrax-SemiBold.otf")
@@ -66,8 +68,17 @@ func draw_number(at: Vector2, value: int, scale_factor: float) -> void:
 	draw_circle(at, radius + 2.0, outline)
 	draw_circle(at, radius, number_color(value))
 	var text := str(value)
-	var chars := text.length()
-	var digits_scale := 0.42 if chars >= 5 else 0.5 if chars == 4 else 0.65 if chars == 3 else 1.0
-	var font_size := maxi(MIN_FONT_SIZE, int(FONT_SIZE * scale_factor * digits_scale))
-	var width := radius * 2.0
-	draw_string(FONT, at + Vector2(-radius, font_size * 0.35), text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, TEXT_COLOR)
+	var font_size := maxi(MIN_FONT_SIZE, int(round(FONT_SIZE * scale_factor)))
+	var max_width := radius * TEXT_MAX_WIDTH_RATIO
+	var text_size := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	if text_size.x > max_width and text_size.x > 0.0:
+		font_size = maxi(MIN_FONT_SIZE, int(floor(font_size * max_width / text_size.x)))
+		text_size = FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+		while font_size > MIN_FONT_SIZE and text_size.x > max_width:
+			font_size -= 1
+			text_size = FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var baseline_y := at.y + (FONT.get_ascent(font_size) - FONT.get_descent(font_size)) * 0.5
+	var pos := Vector2(at.x - text_size.x * 0.5, baseline_y)
+	var outline_size := maxi(1, int(round(font_size * 0.12)))
+	draw_string_outline(FONT, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, outline_size, TEXT_OUTLINE_COLOR)
+	draw_string(FONT, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, TEXT_COLOR)

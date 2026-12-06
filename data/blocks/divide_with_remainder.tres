@@ -24,8 +24,8 @@ side = 0
 script = ExtResource("2_vk1u4")
 display_name = "Deljenje z ostankom"
 sprite = ExtResource("3_sprite")
-description = "Deli a z b in vrne količnik in ostanek: a = k · b + r. Ostanek je vedno med 0 in b − 1, deluje le, če je b večji od 0. Levi vhod je a, desni b. Levi izhod je količnik, desni ostanek."
-symbol = "k, r"
+description = "Deli a z b in vrne količnik in ostanek: a = k · b + o. Ostanek je vedno med 0 in b − 1, deluje le, če je b večji od 0. Levi vhod je a, desni b. Levi izhod je količnik (k), desni ostanek (o)."
+symbol = "k, o"
 size = Vector2i(2, 1)
 inputs = Array[ExtResource("1_3sbdj")]([SubResource("Resource_in0"), SubResource("Resource_in1")])
 outputs = Array[ExtResource("1_3sbdj")]([SubResource("Resource_out0"), SubResource("Resource_out1")])
