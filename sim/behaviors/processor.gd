@@ -26,6 +26,7 @@ func fire(building: BuildingState) -> void:
 		if def.inputs[i].source == PortDef.Source.NEIGHBOR:
 			building.inputs[i] = null
 	building.timer = 0
+	sim().fired.emit(building)
 
 
 func accept(building: BuildingState, cell: Vector2i, side: int, number: int) -> bool:

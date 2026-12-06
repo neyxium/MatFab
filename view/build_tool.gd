@@ -182,6 +182,7 @@ func rotate_tool(quarter_turns: int) -> void:
 	rotations[tool_def.id] = posmod(tool_rotation() + quarter_turns, 4)
 	if gesture_active:
 		refresh_ghosts()
+	rotated.emit()
 	state_changed.emit()
 
 
@@ -270,7 +271,10 @@ func release_tap(cell: Vector2i) -> void:
 
 # Places the preview when every part of it fits; the tool then drops unless keep_placing is active.
 func place_preview() -> void:
-	if not has_preview() or not preview_fits():
+	if not has_preview():
+		return
+	if not preview_fits():
+		denied.emit()
 		return
 	var placed := preview_placements()
 	RecordedEdits.place_all(sim, history, placed)
@@ -288,11 +292,17 @@ func rotate_building(cell: Vector2i) -> void:
 	var building := sim.building_at(cell)
 	var before := RecordedEdits.placement_of(building)
 	var turned := Placement.new(before.def_id, before.origin, posmod(before.rotation + 1, 4))
+	sim.set_block_signals(true)
 	if building.def.behavior != BuildingDef.Behavior.CONVEYOR:
 		sim.remove(cell)
-	if not sim.place(turned.def_id, turned.origin, turned.rotation):
+	var turned_ok := sim.place(turned.def_id, turned.origin, turned.rotation)
+	if not turned_ok:
 		sim.place(before.def_id, before.origin, before.rotation)
+	sim.set_block_signals(false)
+	if not turned_ok:
+		denied.emit()
 		return
+	rotated.emit()
 	history.record([turned] as Array[Placement], [before] as Array[Placement])
 	rotations[turned.def_id] = turned.rotation
 	state_changed.emit()
