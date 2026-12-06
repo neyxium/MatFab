@@ -6,7 +6,7 @@ func tick(building: BuildingState) -> void:
 	for i in def.inputs.size():
 		if def.inputs[i].source == PortDef.Source.ORE:
 			building.inputs[i] = sim().ore.get(Ports.world_cell(building, def.inputs[i]))
-	if not building.inputs.has(null) and building.outputs.count(null) == building.outputs.size():
+	if not building.stuck and not building.inputs.has(null) and building.outputs.count(null) == building.outputs.size():
 		building.timer += 1
 		if building.timer >= building.duration_ticks():
 			fire(building)
@@ -20,6 +20,11 @@ func fire(building: BuildingState) -> void:
 	var def := building.def
 	var result: Variant = sim().operations.callv(def.operation, building.inputs)
 	var results: Array = result if result is Array else [result]
+	if results.count(null) == results.size():
+		building.stuck = true
+		building.timer = 0
+		sim().got_stuck.emit(building)
+		return
 	for i in building.outputs.size():
 		building.outputs[i] = results[i]
 	for i in def.inputs.size():
