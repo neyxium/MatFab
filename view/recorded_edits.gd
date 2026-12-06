@@ -13,12 +13,13 @@ static func place_all(sim: Simulation, history: EditHistory, placements: Array[P
 	var added: Array[Placement] = []
 	var removed: Array[Placement] = []
 	for placement in placements:
-		var existing := sim.building_at(placement.origin)
-		var replaced := existing != null and sim.replaces(sim.defs[placement.def_id], existing)
-		var before := placement_of(existing) if replaced else null
+		var def := sim.defs[placement.def_id]
+		var before: Array[Placement] = []
+		for existing in sim.replaced_buildings(def, placement.origin, placement.rotation):
+			before.append(placement_of(existing))
 		if sim.place(placement.def_id, placement.origin, placement.rotation):
-			if before != null:
-				forget_or_remove(before, added, removed)
+			for old in before:
+				forget_or_remove(old, added, removed)
 			added.append(placement)
 	history.record(added, removed)
 

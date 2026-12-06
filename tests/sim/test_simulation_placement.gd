@@ -61,3 +61,37 @@ func test_remove_on_empty_ground_returns_false() -> void:
 func test_duration_converts_to_ticks_at_20_per_second() -> void:
 	assert_eq(Simulation.ticks_for(0.25), 5)
 	assert_eq(Simulation.ticks_for(1.0), 20)
+
+
+func test_splitter_replaces_overlapping_conveyors() -> void:
+	sim.place(&"conveyor", Vector2i(1, 1), 0)
+	sim.place(&"conveyor", Vector2i(2, 1), 0)
+	assert_true(sim.place(&"splitter", Vector2i(1, 1), 0))
+	assert_eq(sim.buildings.size(), 1)
+	assert_eq(sim.building_at(Vector2i(1, 1)).def.id, &"splitter")
+	assert_eq(sim.building_at(Vector2i(2, 1)), sim.building_at(Vector2i(1, 1)))
+
+
+func test_merger_replaces_overlapping_conveyors() -> void:
+	sim.place(&"conveyor", Vector2i(1, 1), 0)
+	sim.place(&"conveyor", Vector2i(1, 2), 0)
+	assert_true(sim.place(&"merger", Vector2i(1, 1), 1))
+	assert_eq(sim.buildings.size(), 1)
+	assert_eq(sim.building_at(Vector2i(1, 1)).def.id, &"merger")
+	assert_eq(sim.building_at(Vector2i(1, 2)), sim.building_at(Vector2i(1, 1)))
+
+
+func test_splitter_cannot_replace_non_conveyor() -> void:
+	sim.place(&"conveyor", Vector2i(1, 1), 0)
+	sim.place(&"mothership", Vector2i(2, 1), 0)
+	assert_false(sim.place(&"splitter", Vector2i(1, 1), 0))
+	assert_eq(sim.building_at(Vector2i(1, 1)).def.id, &"conveyor")
+
+
+func test_splitter_budget_counts_replaced_conveyors() -> void:
+	sim.budget = 2
+	sim.place(&"conveyor", Vector2i(1, 1), 0)
+	sim.place(&"conveyor", Vector2i(1, 2), 0)
+	assert_eq(sim.budget_left(), 0)
+	assert_true(sim.place(&"splitter", Vector2i(1, 1), 1))
+	assert_eq(sim.budget_left(), 0)

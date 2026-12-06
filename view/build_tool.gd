@@ -292,9 +292,13 @@ func rotate_building(cell: Vector2i) -> void:
 	var building := sim.building_at(cell)
 	var before := RecordedEdits.placement_of(building)
 	var turned := Placement.new(before.def_id, before.origin, posmod(before.rotation + 1, 4))
+	var removed: Array[Placement] = [before]
 	sim.set_block_signals(true)
 	if building.def.behavior != BuildingDef.Behavior.CONVEYOR:
 		sim.remove(cell)
+	for existing in sim.replaced_buildings(building.def, turned.origin, turned.rotation):
+		if existing != building:
+			removed.append(RecordedEdits.placement_of(existing))
 	var turned_ok := sim.place(turned.def_id, turned.origin, turned.rotation)
 	if not turned_ok:
 		sim.place(before.def_id, before.origin, before.rotation)
@@ -303,7 +307,7 @@ func rotate_building(cell: Vector2i) -> void:
 		denied.emit()
 		return
 	rotated.emit()
-	history.record([turned] as Array[Placement], [before] as Array[Placement])
+	history.record([turned] as Array[Placement], removed)
 	rotations[turned.def_id] = turned.rotation
 	state_changed.emit()
 

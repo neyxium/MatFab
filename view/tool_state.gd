@@ -127,7 +127,7 @@ func ghosts_fit(placements: Array[Placement]) -> Array[bool]:
 			fits = not sim.cells.has(placement.origin) and not line_cells.has(placement.origin)
 		line_cells.append(placement.origin)
 		if fits and left >= 0:
-			var added := sim.added_cost(sim.defs[placement.def_id], placement.origin)
+			var added := sim.added_cost(sim.defs[placement.def_id], placement.origin, placement.rotation)
 			fits = added <= left
 			if fits:
 				left -= added

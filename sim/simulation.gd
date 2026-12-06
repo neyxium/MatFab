@@ -117,36 +117,50 @@ func can_place(def_id: StringName, origin: Vector2i, rotation: int) -> bool:
 	for port in def.inputs:
 		if port.source == PortDef.Source.ORE and not ore.has(Ports.world_cell(probe, port)):
 			return false
-	return budget <= 0 or added_cost(def, origin) <= budget_left()
+	return budget <= 0 or added_cost(def, origin, rotation) <= budget_left()
 
 
-# What placing `def` at `origin` adds to build_cost(): its cost, less the conveyor it replaces there.
-func added_cost(def: BuildingDef, origin: Vector2i) -> int:
-	var existing: BuildingState = cells.get(origin)
-	if existing != null and replaces(def, existing):
-		return def.cost - existing.def.cost
-	return def.cost
+func replaced_buildings(def: BuildingDef, origin: Vector2i, rotation: int) -> Array[BuildingState]:
+	var found: Array[BuildingState] = []
+	for cell in Ports.covered_cells(def.size, origin, rotation):
+		var existing: BuildingState = cells.get(cell)
+		if existing != null and replaces(def, existing) and not found.has(existing):
+			found.append(existing)
+	return found
 
 
-# What the budget still allows; -1 when the level has no budget.
+func added_cost(def: BuildingDef, origin: Vector2i, rotation := 0) -> int:
+	var cost := def.cost
+	for existing in replaced_buildings(def, origin, rotation):
+		cost -= existing.def.cost
+	return cost
+
+
 func budget_left() -> int:
 	return -1 if budget <= 0 else budget - build_cost()
 
 
-# A conveyor placed on a conveyor replaces it and keeps its number, so redrawing a line re-routes it.
 func replaces(def: BuildingDef, existing: BuildingState) -> bool:
-	return def.behavior == BuildingDef.Behavior.CONVEYOR and existing.def.behavior == BuildingDef.Behavior.CONVEYOR
+	if existing.def.behavior != BuildingDef.Behavior.CONVEYOR:
+		return false
+	return (
+		def.behavior == BuildingDef.Behavior.CONVEYOR
+		or def.behavior == BuildingDef.Behavior.SPLITTER
+		or def.behavior == BuildingDef.Behavior.MERGER
+	)
 
 
 func place(def_id: StringName, origin: Vector2i, rotation: int) -> bool:
 	if not can_place(def_id, origin, rotation):
 		return false
-	var building := BuildingState.new(defs[def_id], origin, rotation)
-	var replaced: BuildingState = cells.get(origin)
-	if replaced != null:
-		building.inputs = replaced.inputs.duplicate()
-		building.timer = replaced.timer
-		detach(replaced)
+	var def := defs[def_id]
+	var building := BuildingState.new(def, origin, rotation)
+	var replaced := replaced_buildings(def, origin, rotation)
+	if def.behavior == BuildingDef.Behavior.CONVEYOR and replaced.size() == 1:
+		building.inputs = replaced[0].inputs.duplicate()
+		building.timer = replaced[0].timer
+	for existing in replaced:
+		detach(existing)
 	attach(building)
 	placed.emit(building)
 	return true

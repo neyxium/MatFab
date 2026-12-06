@@ -176,3 +176,27 @@ func test_eraser_leaves_the_mothership() -> void:
 	tool.drag_to(Vector2i(2, 1))
 	tool.release()
 	assert_not_null(sim.building_at(Vector2i(1, 1)))
+
+
+func test_splitter_over_conveyors_undoes_and_redoes_cleanly() -> void:
+	drag(&"conveyor", [Vector2i(-6, 5), Vector2i(-4, 5)] as Array[Vector2i])
+	var with_belts := layout()
+	tap(&"splitter", Vector2i(-5, 5))
+	var with_splitter := layout()
+	assert_eq(sim.building_at(Vector2i(-5, 5)).def.id, &"splitter")
+	assert_eq(sim.building_at(Vector2i(-4, 5)), sim.building_at(Vector2i(-5, 5)))
+	tool.undo()
+	assert_eq(layout(), with_belts)
+	tool.redo()
+	assert_eq(layout(), with_splitter)
+
+
+func test_rotating_splitter_over_conveyor_undoes_cleanly() -> void:
+	tap(&"splitter", Vector2i(-5, 5))
+	tap(&"conveyor", Vector2i(-5, 6))
+	var before_rotate := layout()
+	tool.select_def(Registry.buildings[&"splitter"])
+	tap_once(Vector2i(-5, 5))
+	assert_eq(sim.building_at(Vector2i(-5, 6)), sim.building_at(Vector2i(-5, 5)))
+	tool.undo()
+	assert_eq(layout(), before_rotate)
