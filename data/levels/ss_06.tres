@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://data/blocks/merger.tres" id="9_merger"]
 [ext_resource type="Resource" path="res://data/blocks/tunnel_in.tres" id="10_tunnel_in"]
 [ext_resource type="Resource" path="res://data/blocks/tunnel_out.tres" id="11_tunnel_out"]
+[ext_resource type="Resource" path="res://data/blocks/trash.tres" id="12_trash"]
 
 [sub_resource type="Resource" id="Resource_ore0"]
 script = ExtResource("2_ore")
@@ -42,4 +43,4 @@ goals = Dictionary[int, int]({
 6: 5,
 1: 5
 })
-buildable = Array[ExtResource("3_building")]([ExtResource("4_conveyor"), ExtResource("5_miner"), ExtResource("6_modulo"), ExtResource("7_divide_with_remainder"), ExtResource("8_splitter"), ExtResource("9_merger"), ExtResource("10_tunnel_in"), ExtResource("11_tunnel_out")])
+buildable = Array[ExtResource("3_building")]([ExtResource("4_conveyor"), ExtResource("5_miner"), ExtResource("6_modulo"), ExtResource("7_divide_with_remainder"), ExtResource("8_splitter"), ExtResource("9_merger"), ExtResource("10_tunnel_in"), ExtResource("11_tunnel_out"), ExtResource("12_trash")])
